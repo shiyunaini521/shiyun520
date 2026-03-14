@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>女性魅力值计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 12px;
+            color: white;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .level {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .description {
+            text-align: center;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+        
+        .tips {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💝 女性魅力值计算器</h1>
+        <p class="subtitle">基于中国男性择偶偏好的综合评估</p>
+        
+        <form id="charmForm">
+            <div class="form-group">
+                <label>年龄</label>
+                <input type="number" id="age" min="18" max="60" value="25" required>
+            </div>
+            
+            <div class="form-group">
+                <label>外貌评分（1-10分）</label>
+                <select id="appearance" required>
+                    <option value="10">10分 - 惊艳级别</option>
+                    <option value="9">9分 - 非常漂亮</option>
+                    <option value="8">8分 - 漂亮</option>
+                    <option value="7" selected>7分 - 清秀</option>
+                    <option value="6">6分 - 端正</option>
+                    <option value="5">5分 - 普通</option>
+                    <option value="4">4分 - 略显平凡</option>
+                    <option value="3">3分 - 欠佳</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>身材</label>
+                <select id="figure" required>
+                    <option value="10">S型曲线，凹凸有致</option>
+                    <option value="8" selected>匀称苗条</option>
+                    <option value="6">标准身材</option>
+                    <option value="4">微胖</option>
+                    <option value="2">偏胖或偏瘦</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>学历</label>
+                <select id="education" required>
+                    <option value="10">硕士及以上</option>
+                    <option value="8" selected>本科</option>
+                    <option value="6">大专</option>
+                    <option value="4">高中/中专</option>
+                    <option value="2">初中及以下</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>职业/收入</label>
+                <select id="career" required>
+                    <option value="10">高收入职业（年薪30万+）</option>
+                    <option value="8">稳定体面职业（年薪15-30万）</option>
+                    <option value="6" selected>普通职业（年薪8-15万）</option>
+                    <option value="4">基层工作（年薪5-8万）</option>
+                    <option value="2">无固定收入</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>性格</label>
+                <select id="personality" required>
+                    <option value="10">温柔体贴，善解人意</option>
+                    <option value="8" selected>性格好，好相处</option>
+                    <option value="6">普通，无明显特点</option>
+                    <option value="4">有些小脾气</option>
+                    <option value="2">性格强势或难相处</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>家庭背景</label>
+                <select id="family" required>
+                    <option value="10">优越家庭，有房有车</option>
+                    <option value="8">小康家庭，经济宽裕</option>
+                    <option value="6" selected>普通家庭，无负担</option>
+                    <option value="4">家庭条件一般</option>
+                    <option value="2">家庭负担重</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>生活技能（做饭、持家等）</label>
+                <select id="skills" required>
+                    <option value="10">精通各种家务，贤妻良母型</option>
+                    <option value="8">会做饭，能持家</option>
+                    <option value="6" selected>基本生活技能</option>
+                    <option value="4">不太会做家务</option>
+                    <option value="2">完全不会</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn">💫 计算魅力值</button>
+        </form>
+        
+        <div id="result" class="result">
+            <div class="score" id="scoreValue"></div>
+            <div class="level" id="levelText"></div>
+            <div class="description" id="descText"></div>
+            <div class="tips" id="tipsText"></div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('charmForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const age = parseInt(document.getElementById('age').value);
+            const appearance = parseInt(document.getElementById('appearance').value);
+            const figure = parseInt(document.getElementById('figure').value);
+            const education = parseInt(document.getElementById('education').value);
+            const career = parseInt(document.getElementById('career').value);
+            const personality = parseInt(document.getElementById('personality').value);
+            const family = parseInt(document.getElementById('family').value);
+            const skills = parseInt(document.getElementById('skills').value);
+            
+            // 年龄系数（23-28岁最佳）
+            let ageFactor = 1.0;
+            if (age >= 23 && age <= 28) {
+                ageFactor = 1.2;
+            } else if (age >= 29 && age <= 32) {
+                ageFactor = 1.0;
+            } else if (age >= 18 && age <= 22) {
+                ageFactor = 0.95;
+            } else if (age >= 33 && age <= 35) {
+                ageFactor = 0.85;
+            } else if (age >= 36 && age <= 40) {
+                ageFactor = 0.7;
+            } else {
+                ageFactor = 0.5;
+            }
+            
+            // 权重分配
+            const weights = {
+                appearance: 0.25,    // 外貌 25%
+                figure: 0.15,        // 身材 15%
+                age: 0.15,           // 年龄 15%
+                personality: 0.15,   // 性格 15%
+                education: 0.10,     // 学历 10%
+                career: 0.08,        // 职业 8%
+                family: 0.07,        // 家庭 7%
+                skills: 0.05         // 生活技能 5%
+            };
+            
+            // 计算基础分
+            let baseScore = 
+                appearance * weights.appearance * 10 +
+                figure * weights.figure * 10 +
+                education * weights.education * 10 +
+                career * weights.career * 10 +
+                personality * weights.personality * 10 +
+                family * weights.family * 10 +
+                skills * weights.skills * 10;
+            
+            // 应用年龄系数
+            let finalScore = baseScore * ageFactor;
+            finalScore = Math.min(100, Math.max(0, finalScore));
+            finalScore = Math.round(finalScore);
+            
+            // 评级和描述
+            let level, description, tips;
+            
+            if (finalScore >= 90) {
+                level = "SSS级 - 女神级别";
+                description = "你拥有极高的综合魅力，是万里挑一的理想伴侣。外貌、性格、条件各方面都非常出色，对绝大多数中国男性都有极强的吸引力。";
+                tips = "💡 建议：保持自信，选择真正欣赏你、尊重你的人。不要因为追求者多而降低标准。";
+            } else if (finalScore >= 80) {
+                level = "SS级 - 优质女性";
+                description = "你的综合条件非常优秀，在择偶市场上属于抢手货。大部分男性都会被你吸引，你有很大的选择空间。";
+                tips = "💡 建议：继续提升自己，同时注重内在修养。选择与你价值观相符的伴侣。";
+            } else if (finalScore >= 70) {
+                level = "S级 - 魅力女性";
+                description = "你具有较强的吸引力，条件不错。在择偶市场上有一定优势，能吸引到不错的对象。";
+                tips = "💡 建议：发挥自己的优势，同时补足短板。保持积极乐观的心态。";
+            } else if (finalScore >= 60) {
+                level = "A级 - 中上水平";
+                description = "你的综合条件处于中上水平，有一定吸引力。虽然不是最抢手的，但也能找到合适的对象。";
+                tips = "💡 建议：提升某些方面的条件（如外形管理、性格培养），会有明显改善。";
+            } else if (finalScore >= 50) {
+                level = "B级 - 中等水平";
+                description = "你的条件处于平均水平，在择偶市场上竞争力一般。需要更多努力来提升吸引力。";
+                tips = "💡 建议：找准自己的优势并放大它，同时改善明显的短板。内在提升同样重要。";
+            } else if (finalScore >= 40) {
+                level = "C级 - 中下水平";
+                description = "你的综合条件略显不足，在择偶市场上可能面临一些挑战。但不要气馁，提升空间很大。";
+                tips = "💡 建议：制定提升计划，从外形管理、技能学习、性格培养等方面入手。";
+            } else {
+                level = "D级 - 需要努力";
+                description = "你目前的综合条件在择偶市场上竞争力较弱。但每个人都有闪光点，关键是找到并放大它。";
+                tips = "💡 建议：不要放弃！从最容易改变的方面开始（如外形管理、生活技能），一步步提升自己。";
+            }
+            
+            // 显示结果
+            document.getElementById('scoreValue').textContent = finalScore + '分';
+            document.getElementById('levelText').textContent = level;
+            document.getElementById('descText').textContent = description;
+            document.getElementById('tipsText').textContent = tips;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.remove('show');
+            setTimeout(() => {
+                resultDiv.classList.add('show');
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

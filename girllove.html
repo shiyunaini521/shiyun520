@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💝 女性魅力值计算器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fdfcfb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 560px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 35px 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        h1 { text-align: center; font-size: 26px; color: #e84393; margin-bottom: 6px; }
+        .sub { text-align: center; color: #aaa; font-size: 13px; margin-bottom: 28px; }
+        .group { margin-bottom: 22px; }
+        .group label { display: block; font-weight: 600; color: #333; margin-bottom: 6px; font-size: 15px; }
+        .group label span.w { float: right; font-weight: 400; color: #ccc; font-size: 12px; }
+        select, input[type=number] {
+            width: 100%; padding: 11px 14px; border: 2px solid #eee; border-radius: 10px;
+            font-size: 15px; transition: border-color .3s; background: #fff; appearance: auto;
+        }
+        select:focus, input:focus { outline: none; border-color: #e84393; }
+        .row { display: flex; gap: 12px; }
+        .row .group { flex: 1; }
+        .btn {
+            width: 100%; padding: 14px; margin-top: 8px;
+            background: linear-gradient(135deg, #e84393, #fd79a8);
+            color: #fff; border: none; border-radius: 12px;
+            font-size: 18px; font-weight: 600; cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(232,67,147,0.4); }
+        .btn:active { transform: translateY(0); }
+
+        /* 结果区 */
+        .result { display: none; margin-top: 28px; animation: fadeUp .5s ease; }
+        .result.show { display: block; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+        .score-ring {
+            width: 160px; height: 160px; margin: 0 auto 18px;
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .score-ring svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+        .score-ring .num { font-size: 42px; font-weight: 800; color: #e84393; }
+        .score-ring .unit { font-size: 14px; color: #999; }
+
+        .level { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+        .desc { text-align: center; color: #666; line-height: 1.7; font-size: 14px; padding: 0 10px; }
+
+        .breakdown { margin-top: 20px; }
+        .bar-item { margin-bottom: 10px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-bottom: 4px; }
+        .bar-bg { height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; transition: width .8s ease; }
+
+        .tips { margin-top: 18px; padding: 14px; background: #fff5f8; border-radius: 10px; font-size: 13px; color: #e84393; line-height: 1.7; }
+        .disclaimer { margin-top: 20px; text-align: center; font-size: 11px; color: #ccc; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>💝 女性魅力值计算器</h1>
+    <p class="sub">基于中国男性择偶偏好的趣味评估（仅供娱乐）</p>
+
+    <form id="form">
+        <div class="row">
+            <div class="group">
+                <label>年龄 <span class="w">权重 15%</span></label>
+                <input type="number" id="age" min="18" max="60" value="25" required>
+            </div>
+            <div class="group">
+                <label>身高 (cm) <span class="w">权重 10%</span></label>
+                <input type="number" id="height" min="140" max="190" value="163" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="group">
+                <label>体重 (kg) <span class="w">权重 10%</span></label>
+                <input type="number" id="weight" min="35" max="120" value="50" required>
+            </div>
+            <div class="group">
+                <label>罩杯 <span class="w">权重 10%</span></label>
+                <select id="cup">
+                    <option value="A">A</option>
+                    <option value="B" selected>B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E及以上</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="group">
+            <label>样貌 <span class="w">权重 25%</span></label>
+            <select id="face">
+                <option value="10">10分 - 倾国倾城</option>
+                <option value="9">9分 - 非常漂亮</option>
+                <option value="8">8分 - 漂亮</option>
+                <option value="7" selected>7分 - 清秀耐看</option>
+                <option value="6">6分 - 端正</option>
+                <option value="5">5分 - 普通</option>
+                <option value="4">4分 - 略显平凡</option>
+                <option value="3">3分 - 不太好看</option>
+            </select>
+        </div>
+
+        <div class="group">
+            <label>情商 <span class="w">权重 15%</span></label>
+            <select id="eq">
+                <option value="10">超高 - 八面玲珑，人见人爱</option>
+                <option value="8">较高 - 善解人意，会说话</option>
+                <option value="6" selected>中等 - 正常社交能力</option>
+                <option value="4">偏低 - 有时说话不过脑</option>
+                <option value="2">低 - 经常得罪人</option>
+            </select>
+        </div>
+
+        <div class="group">
+            <label>学历 <span class="w">权重 8%</span></label>
+            <select id="edu">
+                <option value="10">硕士及以上</option>
+                <option value="8" selected>本科（一本/211/985加分）</option>
+                <option value="6">本科（普通）</option>
+                <option value="4">大专</option>
+                <option value="2">高中及以下</option>
+            </select>
+        </div>
+
+        <div class="group">
+            <label>家庭背景 <span class="w">权重 7%</span></label>
+            <select id="family">
+                <option value="10">优越 - 有房有车有存款</option>
+                <option value="8">小康 - 经济宽裕无负担</option>
+                <option value="6" selected>普通 - 自给自足</option>
+                <option value="4">一般 - 条件有限</option>
+                <option value="2">困难 - 家庭负担重</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn">💫 开始计算</button>
+    </form>
+
+    <div class="result" id="result">
+        <div class="score-ring">
+            <svg width="160" height="160">
+                <circle cx="80" cy="80" r="70" fill="none" stroke="#f0f0f0" stroke-width="10"/>
+                <circle id="ring" cx="80" cy="80" r="70" fill="none" stroke="#e84393" stroke-width="10"
+                    stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round"/>
+            </svg>
+            <div style="text-align:center"><span class="num" id="scoreNum">0</span><br><span class="unit">/ 100</span></div>
+        </div>
+        <div class="level" id="level"></div>
+        <div class="desc" id="desc"></div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="tips" id="tips"></div>
+        <p class="disclaimer">⚠️ 本计算器纯属趣味娱乐，不代表任何真实评价。每个人都是独一无二的 ✨</p>
+    </div>
+</div>
+
+<script>
+const COLORS = ['#e84393','#fd79a8','#e17055','#fdcb6e','#00cec9','#6c5ce7','#0984e3','#00b894'];
+
+function calcAge(age) {
+    if (age >= 22 && age <= 27) return 10;
+    if (age >= 28 && age <= 30) return 8;
+    if (age >= 18 && age <= 21) return 7;
+    if (age >= 31 && age <= 33) return 6;
+    if (age >= 34 && age <= 36) return 4;
+    if (age >= 37 && age <= 40) return 2;
+    return 1;
+}
+
+function calcHeight(h) {
+    if (h >= 163 && h <= 170) return 10;
+    if (h >= 160 && h <= 162) return 9;
+    if (h >= 171 && h <= 175) return 8;
+    if (h >= 155 && h <= 159) return 7;
+    if (h >= 176 && h <= 180) return 5;
+    if (h >= 150 && h <= 154) return 5;
+    return 3;
+}
+
+function calcBMI(h, w) {
+    const bmi = w / ((h/100) ** 2);
+    if (bmi >= 17.5 && bmi <= 20) return 10;   // 偏瘦到标准
+    if (bmi >= 20 && bmi <= 22) return 9;
+    if (bmi >= 16.5 && bmi <= 17.5) return 7;
+    if (bmi >= 22 && bmi <= 24) return 7;
+    if (bmi >= 24 && bmi <= 26) return 4;
+    if (bmi >= 15 && bmi <= 16.5) return 4;
+    return 2;
+}
+
+function calcCup(c) {
+    return { A: 4, B: 6, C: 10, D: 9, E: 7 }[c] || 5;
+}
+
+document.getElementById('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const age = +document.getElementById('age').value;
+    const height = +document.getElementById('height').value;
+    const weight = +document.getElementById('weight').value;
+    const cup = document.getElementById('cup').value;
+    const face = +document.getElementById('face').value;
+    const eq = +document.getElementById('eq').value;
+    const edu = +document.getElementById('edu').value;
+    const family = +document.getElementById('family').value;
+
+    const dims = [
+        { name: '样貌',   score: face,                weight: 0.25 },
+        { name: '年龄',   score: calcAge(age),        weight: 0.15 },
+        { name: '情商',   score: eq,                  weight: 0.15 },
+        { name: '身高',   score: calcHeight(height),  weight: 0.10 },
+        { name: '身材',   score: calcBMI(height, weight), weight: 0.10 },
+        { name: '罩杯',   score: calcCup(cup),        weight: 0.10 },
+        { name: '学历',   score: edu,                 weight: 0.08 },
+        { name: '家庭',   score: family,              weight: 0.07 },
+    ];
+
+    let total = 0;
+    dims.forEach(d => { d.weighted = d.score * d.weight * 10; total += d.weighted; });
+    total = Math.min(100, Math.max(0, Math.round(total)));
+
+    // 评级
+    let level, desc, tips, color;
+    if (total >= 90) {
+        level = '👑 SSS · 万人迷'; color = '#e84393';
+        desc = '你的综合魅力值爆表，属于极少数的顶级存在。无论走到哪里都是焦点，对绝大多数男性都有致命吸引力。';
+        tips = '💡 你已经站在金字塔尖了，选人比被选更重要。找一个真正懂你、配得上你的人。';
+    } else if (total >= 80) {
+        level = '💎 SS · 女神级'; color = '#6c5ce7';
+        desc = '综合条件非常优秀，是择偶市场上的稀缺资源。大部分男性都会心动，你有充足的选择权。';
+        tips = '💡 保持自我提升的节奏，内外兼修。不要因为追求者多就随便将就。';
+    } else if (total >= 70) {
+        level = '✨ S · 优质女生'; color = '#0984e3';
+        desc = '你有明显的吸引力，条件在平均线以上不少。能吸引到不错的对象，竞争力较强。';
+        tips = '💡 发挥你的长板优势，短板可以慢慢补。自信是最好的加分项。';
+    } else if (total >= 60) {
+        level = '🌸 A · 中上水平'; color = '#00b894';
+        desc = '综合条件不错，有一定吸引力。虽然不是最抢眼的，但绝对是"带得出去"的类型。';
+        tips = '💡 重点提升1-2个维度（比如身材管理或情商），效果会很明显。';
+    } else if (total >= 50) {
+        level = '🌼 B · 中等水平'; color = '#fdcb6e';
+        desc = '条件处于平均水平，不算突出但也不差。在择偶市场上属于"看缘分"的类型。';
+        tips = '💡 找到自己最有提升空间的维度重点突破，同时培养独特的个人魅力。';
+    } else if (total >= 40) {
+        level = '🍀 C · 潜力股'; color = '#e17055';
+        desc = '目前条件一般，但提升空间很大。只要愿意改变，进步会很快。';
+        tips = '💡 从最容易改变的开始：身材管理、穿搭提升、社交能力训练，一步步来。';
+    } else {
+        level = '🌱 D · 成长期'; color = '#636e72';
+        desc = '当前综合条件偏弱，但别灰心，每个人都有自己的花期。';
+        tips = '💡 先从健康管理和自我提升开始，内在的改变会带动外在的蜕变。加油！';
+    }
+
+    // 渲染
+    document.getElementById('level').textContent = level;
+    document.getElementById('level').style.color = color;
+    document.getElementById('desc').textContent = desc;
+    document.getElementById('tips').textContent = tips;
+
+    // 环形进度
+    const ring = document.getElementById('ring');
+    ring.style.stroke = color;
+    const offset = 440 - (440 * total / 100);
+    ring.style.transition = 'none';
+    ring.style.strokeDashoffset = 440;
+    requestAnimationFrame(() => {
+        ring.style.transition = 'stroke-dashoffset 1s ease';
+        ring.style.strokeDashoffset = offset;
+    });
+
+    // 数字动画
+    const numEl = document.getElementById('scoreNum');
+    let cur = 0;
+    const step = Math.ceil(total / 30);
+    const timer = setInterval(() => {
+        cur += step;
+        if (cur >= total) { cur = total; clearInterval(timer); }
+        numEl.textContent = cur;
+    }, 30);
+
+    // 分项条形图
+    let barsHTML = '';
+    dims.forEach((d, i) => {
+        const pct = d.score * 10;
+        barsHTML += `<div class="bar-item">
+            <div class="bar-label"><span>${d.name}</span><span>${d.score * 10}/100</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${COLORS[i]}"></div></div>
+        </div>`;
+    });
+    document.getElementById('breakdown').innerHTML = barsHTML;
+
+    const res = document.getElementById('result');
+    res.classList.remove('show');
+    setTimeout(() => {
+        res.classList.add('show');
+        res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+});
+</script>
+</body>
+</html>
