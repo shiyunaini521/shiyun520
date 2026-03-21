@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+  --pink-start: #fce4ec;
+  --purple-end: #e8d5f5;
+  --accent: #d81b60;
+  --accent-dark: #ad1457;
+}
+
+body {
+  background: linear-gradient(135deg, var(--pink-start) 0%, var(--purple-end) 50%, #f3e5f5 100%);
+}
