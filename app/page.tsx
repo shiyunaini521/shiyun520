@@ -11,11 +11,18 @@ type Screen = "landing" | "upload" | "loading" | "results";
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("landing");
   const [tone, setTone] = useState<SkinTone | null>(null);
+  const [noBgSrc, setNoBgSrc] = useState<string | null>(null);
 
-  const handleAnalyze = (img: HTMLImageElement) => {
+  const handleAnalyze = (
+    img: HTMLImageElement,
+    noBgImg: HTMLImageElement | null
+  ) => {
     setScreen("loading");
+    // Save noBg image src for the share card
+    if (noBgImg) setNoBgSrc(noBgImg.src);
+
     setTimeout(() => {
-      const result = analyzeSkinTone(img);
+      const result = analyzeSkinTone(img, noBgImg);
       setTone(result);
       setScreen("results");
     }, 1500);
@@ -37,12 +44,19 @@ export default function Home() {
         <Results
           toneName={tone.name}
           toneHex={tone.hex}
-          onBack={() => setScreen("upload")}
+          noBgSrc={noBgSrc}
+          onBack={() => {
+            setNoBgSrc(null);
+            setScreen("upload");
+          }}
         />
       )}
 
       <footer className="text-center py-6 text-[0.7rem] text-gray-300">
-        <p>Your photo is processed entirely in your browser. We never collect, store, or transmit your images.</p>
+        <p>
+          Your photo is processed entirely in your browser. We never collect,
+          store, or transmit your images.
+        </p>
         <p className="mt-1">© 2026 Find Your Perfect Lip Color</p>
       </footer>
     </main>

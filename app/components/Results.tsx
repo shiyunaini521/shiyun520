@@ -1,10 +1,10 @@
 "use client";
 import { LIP_DATA, type LipColor } from "../lib/lip-data";
-import { generateShareCard } from "../lib/share-card";
 
 type Props = {
   toneName: string;
   toneHex: string;
+  noBgSrc: string | null;
   onBack: () => void;
 };
 
@@ -23,14 +23,106 @@ function LipCard({ lip }: { lip: LipColor }) {
   );
 }
 
-export default function Results({ toneName, toneHex, onBack }: Props) {
+export default function Results({ toneName, toneHex, noBgSrc, onBack }: Props) {
   const data = LIP_DATA[toneName] || LIP_DATA["Fair Cool"];
 
-  const handleSave = () => {
-    const dataUrl = generateShareCard(toneName, toneHex);
+  const handleSave = async () => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d")!;
+    canvas.width = 600;
+    canvas.height = 900;
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, 600, 900);
+    grad.addColorStop(0, "#fce4ec");
+    grad.addColorStop(0.5, "#f3e5f5");
+    grad.addColorStop(1, "#e8d5f5");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 600, 900);
+
+    // Title
+    ctx.fillStyle = "#2d2d2d";
+    ctx.font = "bold 26px Poppins, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("My Perfect Lip Colors 💋", 300, 50);
+
+    let yOffset = 80;
+
+    // If we have a no-bg portrait, draw it on the card
+    if (noBgSrc) {
+      try {
+        const portrait = await loadImage(noBgSrc);
+        const maxH = 200;
+        const ratio = portrait.naturalWidth / portrait.naturalHeight;
+        const drawH = maxH;
+        const drawW = drawH * ratio;
+        // Draw portrait centered with a circle clip
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(300, yOffset + maxH / 2, maxH / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(portrait, 300 - drawW / 2, yOffset, drawW, drawH);
+        ctx.restore();
+
+        // Circle border
+        ctx.beginPath();
+        ctx.arc(300, yOffset + maxH / 2, maxH / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        yOffset += maxH + 20;
+      } catch {
+        yOffset += 10;
+      }
+    }
+
+    // Skin tone swatch + name
+    ctx.beginPath();
+    ctx.arc(300, yOffset + 25, 25, 0, Math.PI * 2);
+    ctx.fillStyle = toneHex;
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    yOffset += 65;
+
+    ctx.fillStyle = "#2d2d2d";
+    ctx.font = "bold 20px Poppins, sans-serif";
+    ctx.fillText(toneName, 300, yOffset);
+    yOffset += 22;
+
+    ctx.font = "14px Poppins, sans-serif";
+    ctx.fillStyle = "#888";
+    ctx.fillText(data.desc, 300, yOffset);
+    yOffset += 40;
+
+    // Lip colors
+    const allColors = [...data.recommended, ...data.bold];
+    allColors.forEach((lip, i) => {
+      const x = 80 + (i % 3) * 180;
+      const y = yOffset + Math.floor(i / 3) * 120;
+      ctx.beginPath();
+      ctx.arc(x + 40, y + 25, 28, 0, Math.PI * 2);
+      ctx.fillStyle = lip.color;
+      ctx.fill();
+      ctx.fillStyle = "#2d2d2d";
+      ctx.font = "bold 12px Poppins, sans-serif";
+      ctx.fillText(lip.name, x + 40, y + 68);
+      ctx.font = "10px Poppins, sans-serif";
+      ctx.fillStyle = "#999";
+      ctx.fillText(lip.tag, x + 40, y + 84);
+    });
+
+    // Watermark
+    ctx.fillStyle = "#ccc";
+    ctx.font = "11px Poppins, sans-serif";
+    ctx.fillText("Find Your Perfect Lip Color ✨", 300, 870);
+
+    // Download
     const link = document.createElement("a");
     link.download = "my-lip-colors.png";
-    link.href = dataUrl;
+    link.href = canvas.toDataURL("image/png");
     link.click();
   };
 
@@ -59,6 +151,19 @@ export default function Results({ toneName, toneHex, onBack }: Props) {
         <h2 className="text-2xl font-bold mb-6 text-center">
           Your Results ✨
         </h2>
+
+        {/* Portrait preview if available */}
+        {noBgSrc && (
+          <div className="flex justify-center mb-6">
+            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg">
+              <img
+                src={noBgSrc}
+                alt="Your portrait"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        )}
 
         {/* Tone Card */}
         <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow-md mb-7">
@@ -108,4 +213,13 @@ export default function Results({ toneName, toneHex, onBack }: Props) {
       </div>
     </section>
   );
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
 }

@@ -17,7 +17,16 @@ function rgbToHsl(r: number, g: number, b: number) {
   return { h: h * 360, s: s * 100, l: l * 100 };
 }
 
-export function analyzeSkinTone(img: HTMLImageElement): SkinTone {
+/**
+ * Analyze skin tone from image.
+ * If noBgImg is provided (background removed), use it for more accurate analysis.
+ * Only non-transparent pixels are sampled from the noBg image.
+ */
+export function analyzeSkinTone(
+  originalImg: HTMLImageElement,
+  noBgImg?: HTMLImageElement | null
+): SkinTone {
+  const img = noBgImg || originalImg;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d")!;
   const w = Math.min(img.naturalWidth, 400);
@@ -26,21 +35,41 @@ export function analyzeSkinTone(img: HTMLImageElement): SkinTone {
   canvas.height = h;
   ctx.drawImage(img, 0, 0, w, h);
 
-  const sx = Math.floor(w * 0.3), sy = Math.floor(h * 0.15);
-  const sw = Math.floor(w * 0.4), sh = Math.floor(h * 0.35);
-  const data = ctx.getImageData(sx, sy, sw, sh).data;
-
+  // If we have a no-bg image, sample ALL non-transparent pixels (much more accurate)
+  // Otherwise fall back to center region sampling
   let rS = 0, gS = 0, bS = 0, count = 0;
-  for (let i = 0; i < data.length; i += 16) {
-    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-    if (a < 128) continue;
-    if (r > 60 && g > 40 && b > 20 && r > g && r > b && (r - g) > 10) {
-      rS += r; gS += g; bS += b; count++;
+
+  if (noBgImg) {
+    // Sample entire image, skip transparent pixels
+    const data = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < data.length; i += 8) { // every 2nd pixel
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a < 128) continue; // skip transparent (background removed)
+      // Skin detection filter
+      if (r > 60 && g > 40 && b > 20 && r > g && r > b && (r - g) > 10) {
+        rS += r; gS += g; bS += b; count++;
+      }
+    }
+  } else {
+    // Center region sampling (face area approximation)
+    const sx = Math.floor(w * 0.3), sy = Math.floor(h * 0.15);
+    const sw = Math.floor(w * 0.4), sh = Math.floor(h * 0.35);
+    const data = ctx.getImageData(sx, sy, sw, sh).data;
+    for (let i = 0; i < data.length; i += 16) {
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a < 128) continue;
+      if (r > 60 && g > 40 && b > 20 && r > g && r > b && (r - g) > 10) {
+        rS += r; gS += g; bS += b; count++;
+      }
     }
   }
+
+  // Fallback if not enough skin pixels detected
   if (count < 10) {
-    count = 0;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    rS = 0; gS = 0; bS = 0; count = 0;
     for (let i = 0; i < data.length; i += 16) {
+      if (data[i + 3] < 128) continue;
       rS += data[i]; gS += data[i + 1]; bS += data[i + 2]; count++;
     }
   }

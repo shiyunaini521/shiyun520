@@ -3,17 +3,20 @@ import { useRef, useState } from "react";
 
 type Props = {
   onBack: () => void;
-  onAnalyze: (img: HTMLImageElement) => void;
+  onAnalyze: (img: HTMLImageElement, noBgImg: HTMLImageElement | null) => void;
 };
 
 export default function Upload({ onBack, onAnalyze }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imgEl, setImgEl] = useState<HTMLImageElement | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [processing, setProcessing] = useState(false);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setFile(f);
     const reader = new FileReader();
     reader.onload = (ev) => {
       const src = ev.target?.result as string;
@@ -22,7 +25,40 @@ export default function Upload({ onBack, onAnalyze }: Props) {
       img.onload = () => setImgEl(img);
       img.src = src;
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(f);
+  };
+
+  const handleAnalyze = async () => {
+    if (!imgEl || !file) return;
+    setProcessing(true);
+
+    try {
+      // Call Remove.bg API
+      const formData = new FormData();
+      formData.append("image_file", file);
+
+      const res = await fetch("/api/remove-bg", {
+        method: "POST",
+        body: formData,
+      });
+
+      let noBgImg: HTMLImageElement | null = null;
+
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        noBgImg = await loadImage(url);
+      } else {
+        console.warn("Remove.bg failed, continuing with original image");
+      }
+
+      onAnalyze(imgEl, noBgImg);
+    } catch (err) {
+      console.warn("Remove.bg error, using original:", err);
+      onAnalyze(imgEl, null);
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -66,19 +102,27 @@ export default function Upload({ onBack, onAnalyze }: Props) {
           ref={fileRef}
           type="file"
           accept="image/*"
-          capture="user"
           onChange={handleFile}
           className="hidden"
         />
 
         <button
-          disabled={!imgEl}
-          onClick={() => imgEl && onAnalyze(imgEl)}
+          disabled={!imgEl || processing}
+          onClick={handleAnalyze}
           className="bg-gradient-to-r from-[#d81b60] to-[#ad1457] text-white px-10 py-4 rounded-full text-lg font-bold shadow-lg shadow-pink-300/30 hover:-translate-y-0.5 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0 cursor-pointer"
         >
-          Analyze My Skin Tone ✨
+          {processing ? "Removing Background..." : "Analyze My Skin Tone ✨"}
         </button>
       </div>
     </section>
   );
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
 }

@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
-  basePath: "/shiyun520",
-  assetPrefix: "/shiyun520/",
+  // Remove static export to enable API routes
 };
 
 export default nextConfig;
